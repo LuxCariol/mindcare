@@ -44,13 +44,24 @@ public class MoodDiaryController {
 
     @PutMapping("/{id}")
     public Result<?> updateDiary(@PathVariable Long id, @RequestBody MoodDiary diary) {
+        Long userId = securityUtils.getCurrentUserId();
+        MoodDiary existing = moodDiaryService.getById(id);
+        if (existing == null || !existing.getUserId().equals(userId)) {
+            return Result.error(403, "无权操作该日记");
+        }
         diary.setId(id);
+        diary.setUserId(userId);
         moodDiaryService.updateById(diary);
         return Result.success();
     }
 
     @DeleteMapping("/{id}")
     public Result<?> deleteDiary(@PathVariable Long id) {
+        Long userId = securityUtils.getCurrentUserId();
+        MoodDiary existing = moodDiaryService.getById(id);
+        if (existing == null || !existing.getUserId().equals(userId)) {
+            return Result.error(403, "无权操作该日记");
+        }
         moodDiaryService.removeById(id);
         return Result.success();
     }

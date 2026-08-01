@@ -9,6 +9,7 @@ import com.mindcare.entity.ChatSession;
 import com.mindcare.mapper.ChatMessageMapper;
 import com.mindcare.mapper.ChatSessionMapper;
 import com.mindcare.service.ChatService;
+import com.mindcare.service.CrisisAlertService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.messages.AssistantMessage;
@@ -35,6 +36,7 @@ public class ChatServiceImpl extends ServiceImpl<ChatSessionMapper, ChatSession>
     private final ChatMessageMapper messageMapper;
     private final ChatModel chatModel;
     private final RedisTemplate<String, Object> redisTemplate;
+    private final CrisisAlertService crisisAlertService;
 
     private static final String CONTEXT_PREFIX = "chat:ctx:";
     private static final String CRISIS_REGEX = "自杀|结束生命|不想活了|活不下去|想死|自残|伤害自己";
@@ -80,6 +82,10 @@ public class ChatServiceImpl extends ServiceImpl<ChatSessionMapper, ChatSession>
 
     @Override
     public SseEmitter chatWithStream(Long sessionId, Long userId, String message) {
+        ChatSession session = getById(sessionId);
+        if (session == null || !session.getUserId().equals(userId)) {
+            throw new AppException(AppStatusCode.SESSION_NOT_FOUND);
+        }
         SseEmitter emitter = new SseEmitter(180000L); // 3min timeout
 
         executor(() -> {
@@ -95,6 +101,10 @@ public class ChatServiceImpl extends ServiceImpl<ChatSessionMapper, ChatSession>
 
                 // 2. 检测危机关键词
                 if (message.matches(".*(" + CRISIS_REGEX + ").*")) {
+                    String keywords = Arrays.stream(CRISIS_REGEX.split("\\|"))
+                            .filter(message::contains)
+                            .collect(Collectors.joining(","));
+                    crisisAlertService.createAlert(userId, sessionId, keywords, message, "high");
                     JSONObject crisis = new JSONObject();
                     crisis.set("type", "crisis");
                     crisis.set("message", "检测到用户高风险表达，用户ID: " + userId);
@@ -119,7 +129,6 @@ public class ChatServiceImpl extends ServiceImpl<ChatSessionMapper, ChatSession>
                 messageMapper.insert(aiMsg);
 
                 // 6. 更新会话信息
-                ChatSession session = getById(sessionId);
                 if (session != null) {
                     session.setMessageCount(session.getMessageCount() != null ?
                             session.getMessageCount() + 2 : 2);

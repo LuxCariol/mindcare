@@ -15,6 +15,7 @@ public class StatsServiceImpl implements StatsService {
     private final AssessmentRecordMapper assessmentRecordMapper;
     private final MoodDiaryMapper moodDiaryMapper;
     private final CrisisAlertMapper crisisAlertMapper;
+    private final CounselorMapper counselorMapper;
 
     @Override
     public Map<String, Object> getDashboardStats() {
@@ -22,6 +23,7 @@ public class StatsServiceImpl implements StatsService {
         s.put("totalUsers", userMapper.selectCount(null));
         s.put("totalMessages", chatMessageMapper.selectCount(null));
         s.put("pendingCrisis", crisisAlertMapper.countPending());
+        s.put("totalCounselors", counselorMapper.selectCount(null));
         return s;
     }
     @Override

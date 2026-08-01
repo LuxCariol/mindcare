@@ -98,6 +98,9 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     @Override
     public Result<?> changePassword(Long userId, String oldPassword, String newPassword) {
         User user = getById(userId);
+        if (user == null) {
+            return Result.error(AppStatusCode.USER_NOT_FOUND.getCode(), "用户不存在");
+        }
         if (!passwordEncoder.matches(oldPassword, user.getPassword())) {
             return Result.error(AppStatusCode.OLD_PASSWORD_ERROR.getCode(), "原密码错误");
         }

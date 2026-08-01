@@ -47,7 +47,7 @@ public class AssessmentServiceImpl extends ServiceImpl<AssessmentMapper, Assessm
         switch (type) {
             case "SDS" -> {
                 // SDS抑郁自评量表：标准分 = 原始分 × 1.25
-                standardScore = (int) Math.round(rawScore * 1.25);
+                standardScore = calcStandardScore(assessment, rawScore);
                 if (standardScore < 53) {
                     level = "normal";
                     interpretation = "你的抑郁指数在正常范围内，请继续保持良好的心态和生活习惯。";
@@ -64,7 +64,7 @@ public class AssessmentServiceImpl extends ServiceImpl<AssessmentMapper, Assessm
             }
             case "SAS" -> {
                 // SAS焦虑自评量表：标准分 = 原始分 × 1.25
-                standardScore = (int) Math.round(rawScore * 1.25);
+                standardScore = calcStandardScore(assessment, rawScore);
                 if (standardScore < 50) {
                     level = "normal";
                     interpretation = "你的焦虑指数在正常范围内，请继续保持。";
@@ -98,6 +98,22 @@ public class AssessmentServiceImpl extends ServiceImpl<AssessmentMapper, Assessm
         recordMapper.insert(record);
 
         return record;
+    }
+
+    private int calcStandardScore(Assessment assessment, int rawScore) {
+        // 标准分统一换算到 0-100 分制（SDS/SAS 为 20 题 × 每题 1-4 分，即原始分 × 1.25）
+        int questionCount = 0;
+        if (assessment.getQuestions() != null && !assessment.getQuestions().isEmpty()) {
+            try {
+                questionCount = JSONUtil.parseArray(assessment.getQuestions()).size();
+            } catch (Exception ignored) {
+            }
+        }
+        int maxPossible = questionCount * 4;
+        if (maxPossible > 0) {
+            return (int) Math.round(rawScore * 100.0 / maxPossible);
+        }
+        return (int) Math.round(rawScore * 1.25);
     }
 
     @Override

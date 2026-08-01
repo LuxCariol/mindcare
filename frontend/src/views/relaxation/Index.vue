@@ -100,6 +100,7 @@ const afterMood = ref(5)
 const starting = ref(false)
 const completing = ref(false)
 
+const currentRecordId = ref(null)
 const currentStepIndex = ref(0)
 const currentStepText = ref('')
 const totalSteps = ref(0)
@@ -138,7 +139,13 @@ onMounted(() => {
 })
 
 const openExercise = (exercise) => {
-  exerciseData.value = exercise
+  let steps = []
+  try {
+    steps = JSON.parse(exercise.content || '{}').steps || []
+  } catch {
+    steps = []
+  }
+  exerciseData.value = { ...exercise, steps }
   beforeMood.value = 5
   afterMood.value = 5
   exerciseState.value = 'start'
@@ -148,10 +155,11 @@ const openExercise = (exercise) => {
 const startExercise = async () => {
   starting.value = true
   try {
-    await relaxationApi.startExercise({
-      exercise_id: exerciseData.value.id,
-      mood_before: beforeMood.value
+    const startRes = await relaxationApi.startExercise({
+      exerciseId: exerciseData.value.id,
+      moodBefore: beforeMood.value
     })
+    currentRecordId.value = startRes.data?.id || null
     exerciseState.value = 'in-progress'
     currentStepIndex.value = 0
     const steps = exerciseData.value.steps || []
@@ -205,9 +213,8 @@ const completeExercise = async () => {
   completing.value = true
   try {
     await relaxationApi.completeExercise({
-      exercise_id: exerciseData.value.id,
-      mood_before: beforeMood.value,
-      mood_after: afterMood.value
+      recordId: currentRecordId.value,
+      moodAfter: afterMood.value
     })
     ElMessage.success('练习记录已保存')
     exerciseDialogVisible.value = false

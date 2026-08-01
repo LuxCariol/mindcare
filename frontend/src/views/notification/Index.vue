@@ -16,11 +16,11 @@
         v-for="item in list"
         :key="item.id"
         class="notification-item"
-        :class="{ unread: item.is_read === 0 }"
+        :class="{ unread: item.isRead === 0 }"
         @click="showDetail(item)"
       >
         <div class="item-indicator">
-          <div v-if="item.is_read === 0" class="unread-dot" />
+          <div v-if="item.isRead === 0" class="unread-dot" />
         </div>
         <div class="item-icon" :class="getTypeClass(item.type)">
           <el-icon v-if="item.type === 'crisis'" :size="22" color="#F56C6C"><WarningFilled /></el-icon>
@@ -82,8 +82,8 @@ const getTypeClass = (type) => {
 const showDetail = (item) => {
   detailItem.value = item
   detailVisible.value = true
-  if (item.is_read === 0) {
-    item.is_read = 1
+  if (item.isRead === 0) {
+    item.isRead = 1
   }
 }
 
@@ -92,7 +92,7 @@ const markAllRead = async () => {
   try {
     await notificationApi.markAllRead()
     list.value.forEach(item => {
-      item.is_read = 1
+      item.isRead = 1
     })
     ElMessage.success('已全部标记为已读')
   } catch {

@@ -49,7 +49,9 @@ public class AdminController {
     // ====== 用户管理 ======
     @GetMapping("/users")
     public Result<List<User>> getUsers() {
-        return Result.success(userService.list());
+        List<User> users = userService.list();
+        users.forEach(u -> u.setPassword(null));
+        return Result.success(users);
     }
 
     @PutMapping("/users/{id}/status")

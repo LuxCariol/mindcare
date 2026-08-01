@@ -53,7 +53,7 @@
           <el-tab-pane label="危机预警" name="crisis">
             <el-table :data="crisisList" border stripe style="width: 100%">
               <el-table-column type="index" label="#" width="60" align="center" />
-              <el-table-column prop="user_id" label="用户ID" width="100" align="center" />
+              <el-table-column prop="userId" label="用户ID" width="100" align="center" />
               <el-table-column prop="keywords" label="关键词" width="160">
                 <template #default="{ row }">
                   <el-tag v-for="kw in (row.keywords || '').split(',')" :key="kw" size="small" style="margin-right:4px;margin-bottom:2px">{{ kw }}</el-tag>
@@ -66,13 +66,13 @@
                   </el-tooltip>
                 </template>
               </el-table-column>
-              <el-table-column prop="severity" label="等级" width="100" align="center">
+              <el-table-column prop="level" label="等级" width="100" align="center">
                 <template #default="{ row }">
-                  <el-tag v-if="row.severity === 'low'" type="info" size="small">低</el-tag>
-                  <el-tag v-else-if="row.severity === 'medium'" type="warning" size="small">中</el-tag>
-                  <el-tag v-else-if="row.severity === 'high'" type="danger" size="small">高</el-tag>
-                  <el-tag v-else-if="row.severity === 'critical'" type="danger" size="small">严重</el-tag>
-                  <el-tag v-else type="info" size="small">{{ row.severity }}</el-tag>
+                  <el-tag v-if="row.level === 'low'" type="info" size="small">低</el-tag>
+                  <el-tag v-else-if="row.level === 'medium'" type="warning" size="small">中</el-tag>
+                  <el-tag v-else-if="row.level === 'high'" type="danger" size="small">高</el-tag>
+                  <el-tag v-else-if="row.level === 'critical'" type="danger" size="small">严重</el-tag>
+                  <el-tag v-else type="info" size="small">{{ row.level }}</el-tag>
                 </template>
               </el-table-column>
               <el-table-column prop="status" label="状态" width="120" align="center">
@@ -84,7 +84,7 @@
                   <el-tag v-else size="small">{{ row.status }}</el-tag>
                 </template>
               </el-table-column>
-              <el-table-column prop="created_at" label="时间" width="170" align="center" />
+              <el-table-column prop="createTime" label="时间" width="170" align="center" />
               <el-table-column label="操作" width="120" align="center" fixed="right">
                 <template #default="{ row }">
                   <el-button v-if="row.status === 'pending' || row.status === 'processing'" type="primary" size="small" @click="openHandleDialog(row)">处理</el-button>
@@ -110,13 +110,13 @@
               </el-table-column>
               <el-table-column prop="status" label="状态" width="100" align="center">
                 <template #default="{ row }">
-                  <el-tag v-if="row.status === 'active'" type="success" size="small">正常</el-tag>
+                  <el-tag v-if="row.status === 0" type="success" size="small">正常</el-tag>
                   <el-tag v-else type="danger" size="small">禁用</el-tag>
                 </template>
               </el-table-column>
               <el-table-column label="操作" width="120" align="center" fixed="right">
                 <template #default="{ row }">
-                  <el-button v-if="row.status === 'active'" type="danger" size="small" plain @click="toggleUserStatus(row)">禁用</el-button>
+                  <el-button v-if="row.status === 0" type="danger" size="small" plain @click="toggleUserStatus(row)">禁用</el-button>
                   <el-button v-else type="success" size="small" plain @click="toggleUserStatus(row)">启用</el-button>
                 </template>
               </el-table-column>
@@ -127,14 +127,14 @@
             <el-table :data="counselorList" border stripe style="width: 100%">
               <el-table-column type="index" label="#" width="60" align="center" />
               <el-table-column prop="id" label="ID" width="80" align="center" />
-              <el-table-column prop="user_id" label="用户ID" width="100" align="center" />
-              <el-table-column prop="qualification" label="资质" width="160" />
+              <el-table-column prop="userId" label="用户ID" width="100" align="center" />
+              <el-table-column prop="certification" label="资质" width="160" />
               <el-table-column prop="expertise" label="擅长领域" min-width="180">
                 <template #default="{ row }">
                   <el-tag v-for="area in (row.expertise || '').split(',')" :key="area" size="small" style="margin-right:4px;margin-bottom:2px">{{ area }}</el-tag>
                 </template>
               </el-table-column>
-              <el-table-column prop="years" label="从业年限" width="100" align="center" />
+              <el-table-column prop="experience" label="从业年限" width="100" align="center" />
               <el-table-column prop="status" label="当前状态" width="120" align="center">
                 <template #default="{ row }">
                   <el-tag v-if="row.status === 'pending'" type="warning" size="small">待审核</el-tag>
@@ -175,8 +175,8 @@
                   <el-tag v-else type="info" size="small">草稿</el-tag>
                 </template>
               </el-table-column>
-              <el-table-column prop="views" label="阅读量" width="90" align="center" />
-              <el-table-column prop="created_at" label="创建时间" width="170" align="center" />
+              <el-table-column prop="viewCount" label="阅读量" width="90" align="center" />
+              <el-table-column prop="createTime" label="创建时间" width="170" align="center" />
               <el-table-column label="操作" width="140" align="center" fixed="right">
                 <template #default="{ row }">
                   <el-button type="primary" size="small" link @click="openArticleDialog(row)">编辑</el-button>
@@ -238,7 +238,7 @@
             <el-input v-model="articleForm.summary" type="textarea" :rows="3" placeholder="请输入文章摘要" />
           </el-form-item>
           <el-form-item label="封面图">
-            <el-input v-model="articleForm.cover" placeholder="请输入封面图片URL" />
+            <el-input v-model="articleForm.coverImage" placeholder="请输入封面图片URL" />
           </el-form-item>
           <el-form-item label="内容" required>
             <div style="border:1px solid #dcdfe6;border-radius:4px;">
@@ -298,7 +298,7 @@ const articleForm = reactive({
   title: '',
   category: 'popular',
   summary: '',
-  cover: '',
+  coverImage: '',
   content: ''
 })
 const savingArticle = ref(false)
@@ -416,7 +416,7 @@ const submitHandle = async () => {
 
 const toggleUserStatus = async (row) => {
   try {
-    const newStatus = row.status === 'active' ? 'disabled' : 'active'
+    const newStatus = row.status === 0 ? 1 : 0
     await adminApi.toggleUserStatus(row.id, { status: newStatus })
     ElMessage.success('操作成功')
     await fetchUserList()
@@ -445,7 +445,7 @@ const openArticleDialog = (row) => {
     articleForm.title = row.title || ''
     articleForm.category = row.category || 'popular'
     articleForm.summary = row.summary || ''
-    articleForm.cover = row.cover || ''
+    articleForm.coverImage = row.coverImage || ''
     articleForm.content = row.content || ''
   } else {
     isEditArticle.value = false
@@ -453,7 +453,7 @@ const openArticleDialog = (row) => {
     articleForm.title = ''
     articleForm.category = 'popular'
     articleForm.summary = ''
-    articleForm.cover = ''
+    articleForm.coverImage = ''
     articleForm.content = ''
   }
   articleDialogVisible.value = true

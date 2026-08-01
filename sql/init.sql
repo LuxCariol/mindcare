@@ -161,7 +161,7 @@ CREATE TABLE `article` (
 
 -- 管理员账号 (密码: admin123)
 INSERT INTO `user` (`username`, `password`, `nickname`, `role`, `status`)
-VALUES ('admin', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iAt6Z5EH', '管理员', 'admin', 0);
+VALUES ('admin', '$2a$10$Zn3FAh5ZfaVOBZSCyDXsWePPb2M/5H.NACObhxSl76pbu7ggD8DjC', '管理员', 'admin', 0);
 
 -- 默认SDS抑郁自评量表
 INSERT INTO `assessment` (`type`, `name`, `questions`, `scoring_rules`, `status`) VALUES
